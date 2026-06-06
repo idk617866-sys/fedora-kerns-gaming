@@ -1,0 +1,11 @@
+[Icon Theme]
+Name=Kerns Gaming
+Comment=Custom gaming icon theme for Fedora Kerns Gaming Edition
+Inherits=Adwaita,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=64
+Type=Scalable
+MinSize=8
+MaxSize=512

@@ -1,0 +1,60 @@
+# Fedora Kerns Gaming - Custom Container Image
+# Based on Bazzite for gaming optimizations
+
+FROM ghcr.io/ublue-os/bazzite:stable
+
+# Copy custom assets into the image
+COPY files/ /
+
+# Set custom wallpaper as default for GNOME/KDE
+RUN if [ -f /usr/share/backgrounds/kerns/wallpaper.png ]; then \
+        gsettings set org.gnome.desktop.background picture-uri "file:///usr/share/backgrounds/kerns/wallpaper.png" 2>/dev/null || true; \
+        cp /usr/share/backgrounds/kerns/wallpaper.png /usr/share/backgrounds/default.png 2>/dev/null || true; \
+    fi
+
+# Set custom icon theme as default for GNOME
+RUN if [ -d /usr/share/icons/Kerns-Gaming ]; then \
+        gsettings set org.gnome.desktop.interface icon-theme "Kerns-Gaming" 2>/dev/null || true; \
+    fi
+
+# Configure custom icon theme for KDE (if present)
+RUN if [ -f /etc/xdg/kdeglobals ]; then \
+        sed -i 's/^IconTheme=.*/IconTheme=Kerns-Gaming/' /etc/xdg/kdeglobals 2>/dev/null || \
+        echo "IconTheme=Kerns-Gaming" >> /etc/xdg/kdeglobals; \
+    fi
+
+# Gaming performance sysctl tuning
+RUN if [ -f /etc/sysctl.d/99-gaming.conf ]; then \
+        chmod 644 /etc/sysctl.d/99-gaming.conf; \
+    fi
+
+# Enable GameMode service
+RUN systemctl enable gamemoded 2>/dev/null || true
+
+# Pre-configure MangoHud for gaming overlay
+RUN mkdir -p /etc/mangohud && \
+    echo -e "fps\ncpu_temp\ngpu_temp\nram\nvram\nframe_timing=1" > /etc/mangohud/MangoHud.conf
+
+# Set gaming environment variables
+RUN echo -e "#!/bin/bash\nexport MANGOHUD=1\nexport ENABLE_GAMEMODE=1\nexport DXVK_ASYNC=1" > /etc/profile.d/kerns-gaming.sh && \
+    chmod +x /etc/profile.d/kerns-gaming.sh
+
+# Fast boot optimization (reduce GRUB timeout)
+RUN sed -i 's/GRUB_TIMEOUT=[0-9]*/GRUB_TIMEOUT=1/' /etc/default/grub 2>/dev/null || \
+    echo "GRUB_TIMEOUT=1" >> /etc/default/grub
+
+# Disable unnecessary services for gaming performance
+RUN systemctl mask packagekit abrtd firewalld ModemManager cups bluetooth 2>/dev/null || true
+
+# Add gaming launchers to favorites in GNOME
+RUN if command -v gsettings &> /dev/null; then \
+        gsettings set org.gnome.shell favorite-apps "['steam.desktop', 'lutris.desktop', 'heroic.desktop', 'firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Terminal.desktop']" 2>/dev/null || true; \
+    fi
+
+# Ensure custom OS release file is used
+RUN if [ -f /usr/etc/os-release ]; then \
+        cp /usr/etc/os-release /etc/os-release; \
+    fi
+
+# Clean up
+RUN dnf clean all 2>/dev/null || true

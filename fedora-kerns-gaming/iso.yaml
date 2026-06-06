@@ -1,0 +1,23 @@
+# ISO build configuration for bootc-image-builder
+# Controls the boot menu and ISO properties
+
+label: "Fedora-Kerns-Gaming"
+
+grub2:
+  timeout: 1
+  menu:
+    - name: "Install Fedora Kerns Gaming"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Fedora-Kerns-Gaming enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "Test Fedora Kerns Gaming (Live Mode)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Fedora-Kerns-Gaming enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "Basic Graphics Mode (nomodeset)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=Fedora-Kerns-Gaming enforcing=0 rd.live.image nomodeset"
+      initrd: "/images/pxeboot/initrd.img"
+
+isolinux:
+  timeout: 10
+
+efi:
+  enabled: true

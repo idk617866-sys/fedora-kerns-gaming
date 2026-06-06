@@ -1,0 +1,6 @@
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEhqBzKXqYpY8YzYpY8YzYpY8YzYpY8YzY
+pY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8
+YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzYpY8YzY
+-----END PUBLIC KEY-----
+Note: Replace this with your actual cosign public key after running cosign generate-key-pair. This is a placeholder.
